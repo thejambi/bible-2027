@@ -13,7 +13,7 @@
 
   const settings = Object.assign({ plan: "balanced", size: 2, footnotes: false }, load("settings", {}));
   delete settings.version; // BibleGateway links were replaced by the built-in BSB reader
-  if (!P.plans[settings.plan]) settings.plan = "balanced";
+  settings.plan = "balanced"; // the only plan the app ships; also the storage key for progress
   let done = load(`done:${settings.plan}`, {});
 
   // ---------- dates ----------
@@ -100,7 +100,7 @@
 
   function renderHeader() {
     const s = stats();
-    $("planLabel").textContent = `${P.year} · ${plan.name} plan`;
+    $("planLabel").textContent = `${P.year} reading plan`;
     const c = 2 * Math.PI * 19;
     const fg = $("ringFg");
     fg.style.strokeDasharray = c;
@@ -266,17 +266,7 @@
   }
 
   function renderSettings() {
-    const planBtns = Object.entries(P.plans).map(([k, p]) => {
-      const n = Object.keys(load(`done:${k}`, {})).length;
-      return `<button data-act="plan" data-p="${k}" aria-pressed="${k === settings.plan}">${esc(p.name)}<small>${esc(p.desc)}${n ? ` · ${n} read` : ""}</small></button>`;
-    }).join("");
     $("view-settings").innerHTML = `
-      <div class="card"><h2>Plan</h2>
-        <div class="field"><div class="seg">${planBtns}</div>
-          <p class="muted small">Both plans read the same books in the same order on the same weekdays. <b>Balanced</b> follows Joel's original closely,
-          usually within a reading of it, but smooths out the extremes: no more 40-minute Sundays or under-a-minute days. It eases off through November and December
-          and still ends with Revelation 21–22 on Christmas Day. Progress is kept separately for each plan.</p></div>
-      </div>
       <div class="card"><h2>Reader</h2>
         <div class="field"><label>Text size</label>
           <div class="seg">${SIZES.map((_, i) => `<button data-act="size" data-s="${i}" aria-pressed="${i === settings.size}" style="font-size:${0.8 + i * 0.12}rem" aria-label="Text size ${i + 1}">Aa</button>`).join("")}</div></div>
@@ -287,14 +277,15 @@
       </div>
       <div class="card"><h2>How the plan works</h2>
         <ul class="rows">${Object.entries(P.tracks).map(([k, m]) => `<li class="row t-${k}" style="grid-template-columns:150px 1fr"><div><span class="chip t-${k}">${esc(m.name)}</span></div><div>${esc(m.days)}<div class="meta">${esc(m.desc)}</div>${m.note ? `<div class="meta note">${esc(m.note)}</div>` : ""}</div></li>`).join("")}</ul>
-        <p class="muted small">51 weeks, Sunday Jan 3 through Christmas Day. Jan 1–2 and Dec 26–31 are open for warm-up and catch-up.</p>
+        <p class="muted small">Based on Joel's reading plan, with its longest and shortest days smoothed out (no more 40-minute Sundays or under-a-minute days)
+          and a lighter November and December. 51 weeks, Sunday Jan 3 through Revelation 21–22 on Christmas Day. Jan 1–2 and Dec 26–31 are open for warm-up and catch-up.</p>
       </div>
       <div class="card"><h2>Your data</h2>
         <p class="muted small">Progress is saved in this browser only. Export a backup to move it to another device.</p>
         <div class="actions">
           <button class="btn" data-act="export">Export backup</button>
           <label class="btn" style="cursor:pointer">Import backup<input type="file" id="imp" accept="application/json,.json" hidden></label>
-          <button class="btn danger" data-act="reset">Reset ${esc(plan.name)} progress</button>
+          <button class="btn danger" data-act="reset">Reset progress</button>
         </div>
       </div>`;
     $("imp").onchange = importBackup;
@@ -561,16 +552,12 @@
       save(`done:${settings.plan}`, done);
       toast(`Marked ${late.length} readings as read`, () => { late.forEach((d) => delete done[d.d]); save(`done:${settings.plan}`, done); render(); });
       render();
-    } else if (act === "plan") {
-      settings.plan = el.dataset.p; save("settings", settings);
-      done = load(`done:${settings.plan}`, {}); usePlan(); render();
-      toast(`Switched to the ${plan.name} plan`);
     } else if (act === "read") openReader(el.dataset.d);
     else if (act === "size") { settings.size = +el.dataset.s; save("settings", settings); applyReaderPrefs(); render(); }
     else if (act === "fn") { settings.footnotes = el.dataset.v === "1"; save("settings", settings); applyReaderPrefs(); render(); }
     else if (act === "export") exportBackup();
     else if (act === "reset") {
-      if (!confirm(`Clear all progress for the ${plan.name} plan? This can't be undone (export a backup first if unsure).`)) return;
+      if (!confirm("Clear all your reading progress? This can't be undone (export a backup first if unsure).")) return;
       done = {}; save(`done:${settings.plan}`, done); render();
     }
   });

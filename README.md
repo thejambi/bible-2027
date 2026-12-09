@@ -11,12 +11,9 @@ A static web app for following Joel's reading plan through 2027. The plan reads 
 
 There are 51 weeks, from Sunday Jan 3 to Saturday Dec 25, 2027. Jan 1–2 and Dec 26–31 are left open for warm-up and catch-up.
 
-The app has two versions of the plan (switch between them in Settings):
+The app uses a smoothed version of Joel's spreadsheet. It keeps the same books, order and weekdays, and stays close to the original: on average within about 4 chapters of Joel's position, and never more than 10. It smooths out the original's extremes, such as Leviticus 9–16 (about 40 minutes) and "Psalm 150" (74 words). Chapters are weighted by length, but not purely by length, so short psalms group together only 5–7 at a time. It eases off to roughly ¾ load in November and ½ load by Christmas week, and the last day of the Prophets and the New Testament matches the original: Malachi 3–4, and Revelation 21–22 on Christmas Day.
 
-* **Balanced** (the default) keeps the same books, order and weekdays, and stays close to the original: on average within about 4 chapters of Joel's position, and never more than 10. It smooths out the original's extremes, such as Leviticus 9–16 (about 40 minutes) and "Psalm 150" (74 words). Chapters are weighted by length, but not purely by length, so short psalms group together only 5–7 at a time. It eases off to roughly ¾ load in November and ½ load by Christmas week, and the last day of the Prophets and the New Testament matches the original: Malachi 3–4, and Revelation 21–22 on Christmas Day.
-* **Original** has the spreadsheet's readings moved week for week onto 2027, with three typos fixed: `Ezekiel 47-44` → 41–44, `Psalm 60-64` → 61–64, `Psalm 106-112` → 109–112.
-
-See [BALANCE.md](BALANCE.md) for the per-day review and the full balanced schedule.
+Joel's original readings are not shown in the app. The build script still reads them, with three typos fixed (`Ezekiel 47-44` → 41–44, `Psalm 60-64` → 61–64, `Psalm 106-112` → 109–112), and uses them to keep the smoothed plan close. [BALANCE.md](BALANCE.md) has the per-day review and lists both plans side by side.
 
 ## Reader
 
