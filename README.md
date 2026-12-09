@@ -13,7 +13,7 @@ There are 51 weeks, from Sunday Jan 3 to Saturday Dec 25, 2027. Jan 1–2 and De
 
 The app has two versions of the plan (switch between them in Settings):
 
-* **Balanced** (the default) keeps the same books, order and weekdays, and stays close to the original: on average within about 4 chapters of Joel's position, and never more than 10. It smooths out the original's extremes, such as Leviticus 9–16 (about 40 minutes) and "Psalm 150" (74 words). Chapters are weighted by length, but not purely by length, so short psalms group together only 5–7 at a time. It eases off to roughly ¾ load in November and ½ load by Christmas week, and the last day of the Prophets, Writings and New Testament matches the original: Malachi 3–4, 2 Chronicles 34–36, and Revelation 21–22 on Christmas Day.
+* **Balanced** (the default) keeps the same books, order and weekdays, and stays close to the original: on average within about 4 chapters of Joel's position, and never more than 10. It smooths out the original's extremes, such as Leviticus 9–16 (about 40 minutes) and "Psalm 150" (74 words). Chapters are weighted by length, but not purely by length, so short psalms group together only 5–7 at a time. It eases off to roughly ¾ load in November and ½ load by Christmas week, and the last day of the Prophets and the New Testament matches the original: Malachi 3–4, and Revelation 21–22 on Christmas Day.
 * **Original** has the spreadsheet's readings moved week for week onto 2027, with three typos fixed: `Ezekiel 47-44` → 41–44, `Psalm 60-64` → 61–64, `Psalm 106-112` → 109–112.
 
 See [BALANCE.md](BALANCE.md) for the per-day review and the full balanced schedule.

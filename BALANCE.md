@@ -9,8 +9,8 @@ Word counts are KJV words per day (a stand-in for reading time; ~200 words ≈ 1
 | Sun | Law | 3,022 | 312–8,066 | 3,022 | 1,091–3,842 |
 | Mon | Prophets | 2,733 | 648–5,976 | 2,731 | 1,019–3,866 |
 | Tue | Prophets | 2,731 | 710–5,400 | 2,732 | 710–3,911 |
-| Wed | Writings | 1,700 | 339–3,227 | 1,669 | 765–3,277 |
-| Thu | Writings | 1,654 | 74–4,154 | 1,686 | 745–3,298 |
+| Wed | Writings | 1,700 | 339–3,227 | 1,671 | 765–3,277 |
+| Thu | Writings | 1,654 | 74–4,154 | 1,684 | 745–3,298 |
 | Fri | New Testament | 1,976 | 299–4,051 | 1,800 | 583–2,953 |
 | Sat | New Testament | 1,553 | 256–3,168 | 1,728 | 598–2,933 |
 
@@ -45,7 +45,7 @@ Lightest: Revelation 13 (583); 2 John; 3 John (598); Malachi 3–4 (710); Psalms
 
 ## Distance from the original
 
-On average the balanced plan is 3.8 chapters ahead of or behind the original (at most 10). 25 of 357 days have exactly the same reading; most others differ by a chapter or two at the start or end.
+On average the balanced plan is 3.8 chapters ahead of or behind the original (at most 10). 24 of 357 days have exactly the same reading; most others differ by a chapter or two at the start or end.
 
 ## Full balanced plan
 
@@ -390,21 +390,21 @@ On average the balanced plan is 3.8 chapters ahead of or behind the original (at
 | Dec 5 | Sun | Deuteronomy 29–30 | 1,483 | Deuteronomy 32 | 1,309 |
 | Dec 6 | Mon | Zechariah 4–6 | 1,118 | Zechariah 1–4 | 1,554 |
 | Dec 7 | Tue | Zechariah 7–9 | 1,579 | Zechariah 5–7 | 1,125 |
-| Dec 8 | Wed | 2 Chronicles 25–26 | 1,686 | 2 Chronicles 19–21 | 2,090 |
-| Dec 9 | Thu | 2 Chronicles 27–28 | 1,134 | 2 Chronicles 22–24 | 2,138 |
+| Dec 8 | Wed | 2 Chronicles 25–27 | 1,931 | 2 Chronicles 19–21 | 2,090 |
+| Dec 9 | Thu | 2 Chronicles 28–29 | 2,015 | 2 Chronicles 22–24 | 2,138 |
 | Dec 10 | Fri | Revelation 13 | 583 | Revelation 13–14 | 1,245 |
 | Dec 11 | Sat | Revelation 14–15 | 918 | Revelation 15 | 256 |
 | Dec 12 | Sun | Deuteronomy 31–32 | 2,326 | Deuteronomy 33 | 779 |
 | Dec 13 | Mon | Zechariah 10–12 | 1,356 | Zechariah 8–11 | 2,106 |
 | Dec 14 | Tue | Zechariah 13–14 | 1,079 | Zechariah 12–14 | 1,539 |
-| Dec 15 | Wed | 2 Chronicles 29 | 1,126 | 2 Chronicles 25–27 | 1,931 |
-| Dec 16 | Thu | 2 Chronicles 30–31 | 1,621 | 2 Chronicles 28–30 | 2,880 |
+| Dec 15 | Wed | 2 Chronicles 30–31 | 1,621 | 2 Chronicles 25–27 | 1,931 |
+| Dec 16 | Thu | 2 Chronicles 32–33 | 1,858 | 2 Chronicles 28–30 | 2,880 |
 | Dec 17 | Fri | Revelation 16–17 | 1,107 | Revelation 16–17 | 1,107 |
 | Dec 18 | Sat | Revelation 18 | 759 | Revelation 18 | 759 |
 | Dec 19 | Sun | Deuteronomy 33–34 | 1,091 | Deuteronomy 34 | 312 |
 | Dec 20 | Mon | Malachi 1–2 | 1,019 | Malachi 1–2 | 1,019 |
 | Dec 21 | Tue | Malachi 3–4 | 710 | Malachi 3–4 | 710 |
-| Dec 22 | Wed | 2 Chronicles 32–33 | 1,858 | 2 Chronicles 31–33 | 2,614 |
-| Dec 23 | Thu | 2 Chronicles 34–36 | 2,840 | 2 Chronicles 34–36 | 2,840 |
+| Dec 22 | Wed | 2 Chronicles 34 | 1,207 | 2 Chronicles 31–33 | 2,614 |
+| Dec 23 | Thu | 2 Chronicles 35–36 | 1,633 | 2 Chronicles 34–36 | 2,840 |
 | Dec 24 | Fri | Revelation 19–20 | 1,138 | Revelation 19–20 | 1,138 |
 | Dec 25 | Sat | Revelation 21–22 | 1,326 | Revelation 21–22 | 1,326 |

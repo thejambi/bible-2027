@@ -18,7 +18,7 @@ Two plans are emitted for 2027:
                     behind the original's position for free, and is pulled back
                     beyond that;
                   - the load tapers to about half by Christmas week;
-                  - the last day of some sections is pinned to the original's.
+                  - the last Prophets and NT days are pinned to the original's.
 
 Usage:
     pip install openpyxl
@@ -51,7 +51,7 @@ WPM = 200
 CHAPTER_WEIGHT = 0.75                   # 1.0 = pure word count, 0 = pure chapter count
 DRIFT_TOLERANCE = 8                     # chapters ahead/behind the original allowed for free
 DRIFT_PULL = 1.0                        # strength of the pull back beyond the tolerance
-PIN_LAST_DAY = ("prophets", "writings", "nt")  # Malachi 3-4, 2 Chronicles 34-36, Revelation 21-22
+PIN_LAST_DAY = ("prophets", "nt")  # Malachi 3-4, Revelation 21-22
 
 TRACKS = {  # weekday (Mon=0) -> track
     6: "law", 0: "prophets", 1: "prophets", 2: "writings", 3: "writings", 4: "nt", 5: "nt",
