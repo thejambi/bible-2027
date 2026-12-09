@@ -1,5 +1,5 @@
 // Offline support: always try the network first (so updates show up right away), fall back to cache offline.
-const CACHE = "biay-2027-v4";
+const CACHE = "biay-2027-v5";
 const FILES = ["./", "index.html", "app.css", "app.js", "plan-2027.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
