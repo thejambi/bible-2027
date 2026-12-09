@@ -7,7 +7,7 @@ A static web app for following Joel's reading plan through 2027. The plan reads 
 | Sunday | Law | Genesis – Deuteronomy |
 | Monday & Tuesday | Prophets | Joshua – Kings, Isaiah – Malachi |
 | Wednesday & Thursday | Writings | Psalms, Proverbs, Job, Song, Ruth, Lamentations, Ecclesiastes, Esther, Daniel, Ezra, Nehemiah, Chronicles |
-| Friday & Saturday | New Testament | Matthew – Revelation |
+| Friday & Saturday | New Testament | Each Gospel, then the letters tied to it: Matthew, Hebrews, James, Jude; Mark, 1–2 Peter; Luke, Acts, Paul's letters; John, 1–3 John, Revelation |
 
 There are 51 weeks, from Sunday Jan 3 to Saturday Dec 25, 2027. Jan 1–2 and Dec 26–31 are left open for warm-up and catch-up.
 

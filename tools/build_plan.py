@@ -63,7 +63,11 @@ TRACK_META = {
     "writings": {"name": "Writings", "days": "Wednesday & Thursday",
                  "desc": "Psalms, Proverbs, Job; Song of Solomon, Ruth, Lamentations, Ecclesiastes, Esther; Daniel, Ezra, Nehemiah, Chronicles",
                  "note": "Poetry and wisdom first, then the five short scrolls read at Jewish festivals, then Daniel and the histories that close with the return from exile."},
-    "nt": {"name": "New Testament", "days": "Friday & Saturday", "desc": "Matthew – Revelation"},
+    "nt": {"name": "New Testament", "days": "Friday & Saturday",
+           "desc": "Matthew, Hebrews, James, Jude; Mark, 1 – 2 Peter; Luke, Acts, Paul's letters; John, 1 – 3 John, Revelation",
+           "note": "Each Gospel is followed by the letters tied to it: Matthew by letters to Jewish believers, Mark by Peter's letters "
+                   "(tradition says Mark wrote down Peter's account), Luke by Acts and the letters of Paul, his traveling companion, "
+                   "and John by his own letters and Revelation."},
 }
 
 DISPLAY = {"Song of Songs": "Song of Solomon"}
