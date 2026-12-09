@@ -164,6 +164,7 @@ h1 { font: 600 1.25rem/1.1 var(--serif); margin: 0; letter-spacing: .01em; }
 }
 .row .what .ref:hover { text-decoration: underline; text-decoration-color: var(--tc); text-underline-offset: 3px; }
 .row .what .meta { font-size: .78rem; }
+.row .meta.note { margin-top: 4px; font-style: italic; line-height: 1.4; }
 .row .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 6px; vertical-align: 1px; }
 .row.today { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent); }
 .row.isdone .what .ref { color: var(--muted); }

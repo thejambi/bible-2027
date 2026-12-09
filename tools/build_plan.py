@@ -47,7 +47,8 @@ TRACKS = {  # weekday (Mon=0) -> track
 }
 TRACK_META = {
     "law": {"name": "Law", "days": "Sunday", "desc": "Genesis – Deuteronomy"},
-    "prophets": {"name": "Prophets", "days": "Monday & Tuesday", "desc": "Joshua – Kings, Isaiah – Malachi"},
+    "prophets": {"name": "Prophets", "days": "Monday & Tuesday", "desc": "Joshua – Kings, Isaiah – Malachi",
+                 "note": "The Former Prophets (Joshua – Kings) tell Israel's history; the Latter Prophets (Isaiah – Malachi) are the prophetic books."},
     "writings": {"name": "Writings", "days": "Wednesday & Thursday", "desc": "Psalms, Proverbs, Job … Chronicles"},
     "nt": {"name": "New Testament", "days": "Friday & Saturday", "desc": "Matthew – Revelation"},
 }

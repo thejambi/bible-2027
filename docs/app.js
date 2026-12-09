@@ -285,7 +285,7 @@
           <a href="https://fetch.bible" rel="noopener" target="_blank">fetch.bible</a>. Each book is saved on this device the first time you open it, so passages you've opened also work offline.</p>
       </div>
       <div class="card"><h2>How the plan works</h2>
-        <ul class="rows">${Object.entries(P.tracks).map(([k, m]) => `<li class="row t-${k}" style="grid-template-columns:150px 1fr"><div><span class="chip t-${k}">${esc(m.name)}</span></div><div>${esc(m.days)}<div class="meta">${esc(m.desc)}</div></div></li>`).join("")}</ul>
+        <ul class="rows">${Object.entries(P.tracks).map(([k, m]) => `<li class="row t-${k}" style="grid-template-columns:150px 1fr"><div><span class="chip t-${k}">${esc(m.name)}</span></div><div>${esc(m.days)}<div class="meta">${esc(m.desc)}</div>${m.note ? `<div class="meta note">${esc(m.note)}</div>` : ""}</div></li>`).join("")}</ul>
         <p class="muted small">51 weeks, Sunday Jan 3 through Christmas Day. Jan 1–2 and Dec 26–31 are open for warm-up and catch-up.</p>
       </div>
       <div class="card"><h2>Your data</h2>
