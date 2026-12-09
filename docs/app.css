@@ -44,7 +44,7 @@ body {
   font: 16px/1.5 var(--sans);
   padding-bottom: env(safe-area-inset-bottom);
 }
-main { max-width: 760px; margin: 0 auto; padding: 0 16px 20px; }
+main { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
 a { color: var(--accent); }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
@@ -225,7 +225,7 @@ select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px soli
 
 /* footer */
 .site-foot {
-  max-width: 760px; margin: 0 auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom));
+  padding: 6px 0 calc(4px + env(safe-area-inset-bottom));
   display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; align-items: center;
   font-size: .82rem; color: var(--muted);
 }

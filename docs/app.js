@@ -287,7 +287,12 @@
           <label class="btn" style="cursor:pointer">Import backup<input type="file" id="imp" accept="application/json,.json" hidden></label>
           <button class="btn danger" data-act="reset">Reset progress</button>
         </div>
-      </div>`;
+      </div>
+      <footer class="site-foot">
+        <span>Made by <a href="https://x.com/zachburnham" target="_blank" rel="noopener">@zachburnham</a></span>
+        <span aria-hidden="true">·</span>
+        <a class="coffee" href="https://buymeacoffee.com/zburnham" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+      </footer>`;
     $("imp").onchange = importBackup;
   }
 
