@@ -10,8 +10,15 @@ Two plans are emitted for 2027:
   * "original": the spreadsheet's readings, week for week, moved onto 2027
                 (with three typos fixed).
   * "balanced": the same books, in the same order, on the same weekdays, but
-                re-chunked so each day of a track carries a similar number of
-                words, tapering to about half-load by Christmas week.
+                re-chunked to smooth out the original's very long and very short
+                days while staying close to it:
+                  - a chapter's weight is words ** CHAPTER_WEIGHT, so length counts
+                    but so does being a chapter (short psalms group, but only 5-7);
+                  - each day may sit up to DRIFT_TOLERANCE chapters ahead of or
+                    behind the original's position for free, and is pulled back
+                    beyond that;
+                  - the load tapers to about half by Christmas week;
+                  - the last day of some sections is pinned to the original's.
 
 Usage:
     pip install openpyxl
@@ -41,6 +48,10 @@ TAPER_FROM_WEEK = 44                    # load starts dropping in week 44 (Oct 3
 TAPER_START = 0.75                      # Nov drops to ~3/4 load (like the original) ...
 TAPER_END = 0.5                         # ... and Christmas week reads at half-load
 WPM = 200
+CHAPTER_WEIGHT = 0.75                   # 1.0 = pure word count, 0 = pure chapter count
+DRIFT_TOLERANCE = 8                     # chapters ahead/behind the original allowed for free
+DRIFT_PULL = 1.0                        # strength of the pull back beyond the tolerance
+PIN_LAST_DAY = ("prophets", "writings", "nt")  # Malachi 3-4, 2 Chronicles 34-36, Revelation 21-22
 
 TRACKS = {  # weekday (Mon=0) -> track
     6: "law", 0: "prophets", 1: "prophets", 2: "writings", 3: "writings", 4: "nt", 5: "nt",
@@ -191,14 +202,20 @@ def chunk_penalty(units, i, j):
     return pen
 
 
-def balance(units, slot_weeks):
-    total = sum(u[4] for u in units)
+def balance(units, slot_weeks, orig_counts):
+    """Split units into len(slot_weeks) chunks. orig_counts[k] is how many units the
+    original plan read in slot k; it anchors where each chunk may end."""
+    weights = [u[4] ** CHAPTER_WEIGHT for u in units]
+    total = sum(weights)
     f = [week_factor(w) for w in slot_weeks]
     targets = [total * x / sum(f) for x in f]
     n, S = len(units), len(slot_weeks)
+    orig_end = [0]
+    for c in orig_counts:
+        orig_end.append(orig_end[-1] + c)
     pre = [0]
-    for u in units:
-        pre.append(pre[-1] + u[4])
+    for w in weights:
+        pre.append(pre[-1] + w)
     MAXLEN = 24
     INF = float("inf")
     dp = [[INF] * (n + 1) for _ in range(S + 1)]
@@ -207,6 +224,8 @@ def balance(units, slot_weeks):
     for s in range(1, S + 1):
         t = targets[s - 1]
         for j in range(s, n + 1):
+            over = max(0, abs(j - orig_end[s]) - DRIFT_TOLERANCE)
+            drift = DRIFT_PULL * (over / 4) ** 2
             best, arg = INF, -1
             for i in range(max(s - 1, j - MAXLEN), j):
                 if dp[s - 1][i] == INF:
@@ -215,7 +234,7 @@ def balance(units, slot_weeks):
                 c = dp[s - 1][i] + math.log(w / t) ** 2 + chunk_penalty(units, i, j)
                 if c < best:
                     best, arg = c, i
-            dp[s][j], back[s][j] = best, arg
+            dp[s][j], back[s][j] = best + drift, arg
     chunks, j = [], n
     for s in range(S, 0, -1):
         i = back[s][j]
@@ -251,6 +270,7 @@ def main():
     rows = read_spreadsheet()
     original = []
     track_units = defaultdict(list)
+    orig_counts = defaultdict(list)  # units per original day, per track
     for date, text in rows:
         units = parse(text)
         offset = (date - ORIG_START).days
@@ -258,6 +278,7 @@ def main():
         track = TRACKS[date.weekday()]
         original.append(day_record(new_date, track, units))
         track_units[track] += units
+        orig_counts[track].append(len(units))
 
     # every chapter exactly once?
     seen = defaultdict(int)
@@ -277,7 +298,14 @@ def main():
     balanced = []
     for track, dates in slots.items():
         weeks = [(d - NEW_START).days // 7 + 1 for d in dates]
-        for date, chunk in zip(dates, balance(track_units[track], weeks)):
+        units, counts = track_units[track], orig_counts[track]
+        assert len(counts) == len(dates), (track, len(counts), len(dates))
+        if track in PIN_LAST_DAY:  # keep the original's final reading on the final day
+            k = counts[-1]
+            chunks = balance(units[:-k], weeks[:-1], counts[:-1]) + [units[-k:]]
+        else:
+            chunks = balance(units, weeks, counts)
+        for date, chunk in zip(dates, chunks):
             balanced.append(day_record(date, track, chunk))
     balanced.sort(key=lambda d: d["d"])
     original.sort(key=lambda d: d["d"])
@@ -290,7 +318,7 @@ def main():
         "books": [{"name": n, "verses": COUNTS[i]["verses"]} for i, n in enumerate(BOOKS)],
         "tracks": TRACK_META,
         "plans": {
-            "balanced": {"name": "Balanced", "desc": "Even daily load per section, lighter through Nov–Dec", "days": balanced},
+            "balanced": {"name": "Balanced", "desc": "Smooths the longest and shortest days, stays within about two readings of the original, lighter through Nov–Dec", "days": balanced},
             "original": {"name": "Original", "desc": "Joel's spreadsheet readings, moved onto 2027", "days": original},
         },
     }
@@ -298,6 +326,10 @@ def main():
                       + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n")
     write_report(original, balanced)
     print(f"wrote {OUT_JS.relative_to(ROOT)} ({OUT_JS.stat().st_size // 1024} KB) and {OUT_MD.name}")
+
+
+def chapters(day):
+    return sum((ve - vs + 1) / COUNTS[b]["verses"][c - 1] for b, c, vs, ve in day["s"])
 
 
 def write_report(original, balanced):
@@ -323,10 +355,24 @@ def write_report(original, balanced):
         L.append("Heaviest: " + "; ".join(f"{d['r']} ({d['w']:,})" for d in srt[::-1][:8]))
         L.append("")
         L.append("Lightest: " + "; ".join(f"{d['r']} ({d['w']:,})" for d in srt[:8]))
-    L += ["", "## Full balanced plan", "", "| Date | Day | Reading | Words |", "|---|---|---|---:|"]
+    # how far the balanced plan sits from the original, in chapters, per section
+    cum = defaultdict(float)
+    drift = []
+    by_date = {d["d"]: d for d in original}
+    for d in balanced:
+        o = by_date[d["d"]]
+        cum[d["t"]] += chapters(d) - chapters(o)
+        drift.append(abs(cum[d["t"]]))
+    same = sum(1 for d in balanced if d["r"] == by_date[d["d"]]["r"])
+    L += ["", "## Distance from the original", "",
+          f"On average the balanced plan is {st.mean(drift):.1f} chapters ahead of or behind the original "
+          f"(at most {max(drift):.0f}). {same} of {len(balanced)} days have exactly the same reading; "
+          "most others differ by a chapter or two at the start or end."]
+    L += ["", "## Full balanced plan", "", "| Date | Day | Balanced | Words | Original | Words |", "|---|---|---|---:|---|---:|"]
     for d in balanced:
         date = dt.date.fromisoformat(d["d"])
-        L.append(f"| {date:%b %-d} | {date:%a} | {d['r']} | {d['w']:,} |")
+        o = by_date[d["d"]]
+        L.append(f"| {date:%b %-d} | {date:%a} | {d['r']} | {d['w']:,} | {o['r']} | {o['w']:,} |")
     OUT_MD.write_text("\n".join(L) + "\n")
 
 

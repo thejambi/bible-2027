@@ -273,8 +273,9 @@
     $("view-settings").innerHTML = `
       <div class="card"><h2>Plan</h2>
         <div class="field"><div class="seg">${planBtns}</div>
-          <p class="muted small">Both plans read the same books in the same order on the same weekdays. <b>Balanced</b> evens out each day's length
-          (no more 8,000-word Sundays) and eases off through November and December. Progress is kept separately for each plan.</p></div>
+          <p class="muted small">Both plans read the same books in the same order on the same weekdays. <b>Balanced</b> follows Joel's original closely,
+          usually within a reading of it, but smooths out the extremes: no more 40-minute Sundays or under-a-minute days. It eases off through November and December
+          and still ends with Revelation 21–22 on Christmas Day. Progress is kept separately for each plan.</p></div>
       </div>
       <div class="card"><h2>Reader</h2>
         <div class="field"><label>Text size</label>
