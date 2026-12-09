@@ -3,12 +3,7 @@
 
   const P = window.PLAN_DATA;
   const KEY = "biay2027";
-  const VERSIONS = [
-    ["ESV", "English Standard Version"], ["NIV", "New International Version"], ["KJV", "King James Version"],
-    ["NKJV", "New King James Version"], ["NASB", "New American Standard Bible"], ["CSB", "Christian Standard Bible"],
-    ["NLT", "New Living Translation"], ["NRSVUE", "NRSV Updated Edition"], ["LSB", "Legacy Standard Bible"],
-    ["AMP", "Amplified Bible"], ["MSG", "The Message"],
-  ];
+  const SIZES = [0.95, 1.05, 1.15, 1.28, 1.42]; // reader text size steps (rem)
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -16,7 +11,8 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(`${KEY}:${k}`)) ?? d; } catch { return d; } };
   const save = (k, v) => localStorage.setItem(`${KEY}:${k}`, JSON.stringify(v));
 
-  const settings = Object.assign({ plan: "balanced", version: "ESV" }, load("settings", {}));
+  const settings = Object.assign({ plan: "balanced", size: 2, footnotes: false }, load("settings", {}));
+  delete settings.version; // BibleGateway links were replaced by the built-in BSB reader
   if (!P.plans[settings.plan]) settings.plan = "balanced";
   let done = load(`done:${settings.plan}`, {});
 
@@ -47,7 +43,6 @@
   usePlan();
 
   const mins = (w) => Math.max(1, Math.round(w / P.wpm));
-  const link = (d) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(d.q)}&version=${encodeURIComponent(settings.version)}`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const isDone = (s) => !!done[s];
   const lateDays = () => { const t = today(); return plan.days.filter((d) => d.d < t && !done[d.d]); };
@@ -81,6 +76,7 @@
   function setDone(s, val, quiet) {
     if (val) done[s] = Date.now(); else delete done[s];
     save(`done:${settings.plan}`, done);
+    renderReaderFoot();
     if (!quiet) {
       const d = byDate.get(s);
       toast(val ? `Marked ${d.r} as read` : `Unmarked ${d.r}`, () => setDone(s, !val, true));
@@ -138,8 +134,8 @@
       <p class="reading">${esc(d.r)}</p>
       <p class="meta">≈ ${mins(d.w)} min · ${d.w.toLocaleString()} words${on ? ` · read ${esc(new Date(done[s]).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}` : ""}</p>
       <div class="actions">
-        <a class="btn grow" href="${link(d)}" target="_blank" rel="noopener">Read in ${esc(settings.version)} ↗</a>
-        <button class="btn grow ${on ? "done" : "primary"}" data-act="toggle" data-d="${s}" aria-pressed="${on}">${on ? "✓ Read" : "Mark as read"}</button>
+        <button class="btn grow ${on ? "" : "primary"}" data-act="read" data-d="${s}">${on ? "Read again" : "Start reading"}</button>
+        <button class="btn grow ${on ? "done" : ""}" data-act="toggle" data-d="${s}" aria-pressed="${on}">${on ? "✓ Read" : "Mark as read"}</button>
       </div>
     </div>`;
   }
@@ -167,7 +163,7 @@
     let html = "";
     if (t < P.start) {
       const n = Math.round((parse(P.start) - parse(t)) / 864e5);
-      html += `<div class="callout"><strong>Starts Sunday, January 3, ${P.year}</strong>${n} day${n === 1 ? "" : "s"} to go. Browse ahead, pick a translation in Settings, and you're set.</div>`;
+      html += `<div class="callout"><strong>Starts Sunday, January 3, ${P.year}</strong>${n} day${n === 1 ? "" : "s"} to go. Browse ahead, or open the first reading to try the reader.</div>`;
     }
     if (late.length) {
       const show = late.slice(-4);
@@ -194,7 +190,7 @@
     const on = isDone(d.d);
     return `<li class="row t-${d.t} ${on ? "isdone" : ""} ${d.d === t ? "today" : ""}">
       <div class="when"><b>${compact ? esc(fmt(d.d, { month: "short", day: "numeric" })) : parse(d.d).getDate()}</b>${WD[parse(d.d).getDay()]}</div>
-      <div class="what"><a href="${link(d)}" target="_blank" rel="noopener"><span class="dot"></span>${esc(d.r)}</a>
+      <div class="what"><button class="ref" data-act="read" data-d="${d.d}" title="Open in the reader"><span class="dot"></span>${esc(d.r)}</button>
         <div class="meta">${esc(P.tracks[d.t].name)} · ≈ ${mins(d.w)} min</div></div>
       <button class="check" role="checkbox" aria-checked="${on}" aria-label="Mark ${esc(d.r)} as read" data-act="toggle" data-d="${d.d}"></button>
     </li>`;
@@ -279,9 +275,14 @@
         <div class="field"><div class="seg">${planBtns}</div>
           <p class="muted small">Both plans read the same books in the same order on the same weekdays. <b>Balanced</b> evens out each day's length
           (no more 8,000-word Sundays) and eases off through November and December. Progress is kept separately for each plan.</p></div>
-        <div class="field"><label for="ver">Translation for reading links</label>
-          <select id="ver">${VERSIONS.map(([c, n]) => `<option value="${c}" ${c === settings.version ? "selected" : ""}>${c} · ${esc(n)}</option>`).join("")}</select>
-          <span class="muted small">Links open the passage on BibleGateway.</span></div>
+      </div>
+      <div class="card"><h2>Reader</h2>
+        <div class="field"><label>Text size</label>
+          <div class="seg">${SIZES.map((_, i) => `<button data-act="size" data-s="${i}" aria-pressed="${i === settings.size}" style="font-size:${0.8 + i * 0.12}rem" aria-label="Text size ${i + 1}">Aa</button>`).join("")}</div></div>
+        <div class="field"><label>Translator footnotes</label>
+          <div class="seg"><button data-act="fn" data-v="0" aria-pressed="${!settings.footnotes}">Hidden</button><button data-act="fn" data-v="1" aria-pressed="${!!settings.footnotes}">Shown</button></div></div>
+        <p class="muted small">Scripture is the <a href="https://berean.bible" rel="noopener" target="_blank">Berean Standard Bible</a> (public domain), served by
+          <a href="https://fetch.bible" rel="noopener" target="_blank">fetch.bible</a>. Each book is saved on this device the first time you open it, so passages you've opened also work offline.</p>
       </div>
       <div class="card"><h2>How the plan works</h2>
         <ul class="rows">${Object.entries(P.tracks).map(([k, m]) => `<li class="row t-${k}" style="grid-template-columns:150px 1fr"><div><span class="chip t-${k}">${esc(m.name)}</span></div><div>${esc(m.days)}<div class="meta">${esc(m.desc)}</div></div></li>`).join("")}</ul>
@@ -295,7 +296,6 @@
           <button class="btn danger" data-act="reset">Reset ${esc(plan.name)} progress</button>
         </div>
       </div>`;
-    $("ver").onchange = (e) => { settings.version = e.target.value; save("settings", settings); toast(`Reading links now use ${settings.version}`); };
     $("imp").onchange = importBackup;
   }
 
@@ -327,6 +327,200 @@
       toast(`Imported ${n} readings`);
       render();
     }).catch(() => toast("That file isn't a backup from this app"));
+  }
+
+
+  // ---------- Scripture: BSB via fetch.bible ----------
+  // Each book is one static JSON file: contents[chapter][verse] = [openHtml, verseHtml, closeHtml].
+  // A range v1..v2 is open(v1) + verseHtml(v1..v2) + close(v2). Books are kept with the Cache API,
+  // so a book opened once also reads offline. (Same approach as the Gospel Harmony app.)
+  const FB_URL = "https://v1.fetch.bible/bibles/eng_bsb/html/";
+  const FB_IDS = ("gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jon "
+    + "mic nam hab zep hag zec mal mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev").split(" ");
+  const FB_CACHE = "bsb-v1";
+  const fbBooks = new Map();
+
+  function fetchBook(b) {
+    if (!fbBooks.has(b)) {
+      const url = `${FB_URL}${FB_IDS[b]}.json`;
+      const p = (async () => {
+        let cache = null;
+        try {
+          cache = await caches.open(FB_CACHE);
+          const hit = await cache.match(url);
+          if (hit) return (await hit.json()).contents;
+        } catch { cache = null; }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`fetch.bible returned ${res.status}`);
+        if (cache) cache.put(url, res.clone()).catch(() => {});
+        return (await res.json()).contents;
+      })();
+      p.catch(() => fbBooks.delete(b));
+      fbBooks.set(b, p);
+    }
+    return fbBooks.get(b);
+  }
+  const warm = (d) => d && [...new Set(d.s.map((x) => x[0]))].forEach((b) => fetchBook(b).catch(() => {}));
+
+  // Only the handful of tags fetch.bible emits, and only the attributes we style.
+  const SAFE_TAGS = new Set(["P", "H2", "H3", "H4", "H5", "SUP", "SPAN", "BR", "EM", "I", "B", "STRONG"]);
+  const SAFE_ATTRS = new Set(["class", "data-v", "data-c"]);
+  function sanitize(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html;
+    let dirty = true;
+    while (dirty) {
+      dirty = false;
+      for (const el of t.content.querySelectorAll("*")) {
+        if (!SAFE_TAGS.has(el.tagName)) { el.replaceWith(...el.childNodes); dirty = true; continue; }
+        for (const a of [...el.attributes]) if (!SAFE_ATTRS.has(a.name)) el.removeAttribute(a.name);
+      }
+    }
+    return t.innerHTML;
+  }
+
+  // day.s is a list of [book, chapter, vStart, vEnd]; merge into per-book runs.
+  function dayRuns(day) {
+    const runs = [];
+    for (const [b, c, vs, ve] of day.s) {
+      const last = runs[runs.length - 1];
+      if (last && last.b === b) last.u.push([c, vs, ve]); else runs.push({ b, u: [[c, vs, ve]] });
+    }
+    return runs;
+  }
+
+  function runHtml(contents, run) {
+    let html = "", last = null;
+    for (const [c, vs, ve] of run.u) {
+      const ch = contents[c];
+      if (!ch) continue;
+      if (vs > 1) { if (last) { html += last[2]; last = null; } html += `<h3 data-c="${c}">${c}:${vs}–${ve}</h3>`; }
+      for (let v = vs; v <= Math.min(ve, ch.length - 1); v++) {
+        const cell = ch[v];
+        if (!cell || !cell[1]) continue; // verse omitted by the BSB (footnoted at the prior verse)
+        if (!last) html += cell[0];
+        html += cell[1];
+        last = cell;
+      }
+    }
+    if (last) html += last[2];
+    return html.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+  }
+
+  // ---------- reader ----------
+  const reader = { d: null, pushed: false };
+  function applyReaderPrefs() {
+    const dlg = $("reader");
+    dlg.style.setProperty("--rsize", `${SIZES[settings.size] ?? SIZES[2]}rem`);
+    dlg.classList.toggle("show-fn", !!settings.footnotes);
+  }
+
+  function openReader(s) {
+    const d = byDate.get(s);
+    if (!d) return;
+    reader.d = s;
+    const dlg = $("reader");
+    const runs = dayRuns(d);
+    const date = parse(s);
+    dlg.innerHTML = `<div class="r-wrap t-${d.t}">
+      <header class="r-head">
+        <div class="r-title"><span class="r-k">${esc(P.tracks[d.t].name)} · ${esc(fmt(s, { weekday: "short", month: "short", day: "numeric" }))}</span><h2>${esc(d.r)}</h2></div>
+        <div class="r-tools">
+          <button class="iconbtn sm" data-r="smaller" aria-label="Smaller text" ${settings.size <= 0 ? "disabled" : ""}>A<small>−</small></button>
+          <button class="iconbtn sm" data-r="bigger" aria-label="Larger text" ${settings.size >= SIZES.length - 1 ? "disabled" : ""}>A<small>+</small></button>
+          <button class="btn sm r-fn" data-r="fn" aria-pressed="${!!settings.footnotes}" title="Show the BSB translators’ footnotes">Notes</button>
+          <button class="iconbtn sm" data-r="close" aria-label="Close reader">✕</button>
+        </div>
+        <div class="r-progress"><i></i></div>
+      </header>
+      <div class="r-body"><article class="rtext">
+        ${runs.map((r, i) => `<section class="r-bk ${P.books[r.b].name === "Psalms" ? "ps" : ""} ${P.books[r.b].verses.length === 1 ? "one" : ""}" data-i="${i}">
+          ${runs.length > 1 || P.books[r.b].verses.length === 1 ? `<h2 class="r-bkname">${esc(P.books[r.b].name)}</h2>` : ""}
+          <div class="r-txt"><p class="loading">Loading ${esc(P.books[r.b].name)}…</p></div></section>`).join("")}
+        <p class="r-attr">Berean Standard Bible · public domain · via fetch.bible</p>
+      </article></div>
+      <footer class="r-foot"></footer>
+    </div>`;
+    applyReaderPrefs();
+    renderReaderFoot();
+    document.body.classList.add("reader-open");
+    if (!dlg.open) dlg.showModal();
+    if (!reader.pushed) { history.pushState({ reader: 1 }, ""); reader.pushed = true; }
+    const body = dlg.querySelector(".r-body");
+    body.scrollTop = 0;
+    body.addEventListener("scroll", () => {
+      const max = body.scrollHeight - body.clientHeight;
+      dlg.querySelector(".r-progress i").style.width = `${max > 0 ? Math.min(100, (body.scrollTop / max) * 100) : 0}%`;
+    }, { passive: true });
+    runs.forEach((r, i) => loadRun(dlg.querySelector(`.r-bk[data-i="${i}"] .r-txt`), r, s));
+    // have the next reading ready too
+    const next = plan.days.find((x) => x.d > s);
+    setTimeout(() => warm(next), 1500);
+  }
+
+  async function loadRun(box, run, s) {
+    try {
+      const contents = await fetchBook(run.b);
+      if (reader.d !== s) return;
+      box.innerHTML = sanitize(runHtml(contents, run)) || '<p class="muted">No text for this reference.</p>';
+    } catch {
+      if (reader.d !== s) return;
+      box.innerHTML = `<div class="r-err"><p>Couldn’t load ${esc(P.books[run.b].name)} from fetch.bible.${navigator.onLine ? "" : " You appear to be offline; books you have opened before still work offline."}</p><button class="btn sm">Try again</button></div>`;
+      box.querySelector("button").addEventListener("click", () => { box.innerHTML = '<p class="loading">Loading…</p>'; loadRun(box, run, s); });
+    }
+  }
+
+  function renderReaderFoot() {
+    const dlg = $("reader");
+    const foot = dlg.querySelector(".r-foot");
+    if (!foot || !reader.d) return;
+    const s = reader.d, on = isDone(s);
+    const idx = plan.days.findIndex((x) => x.d === s);
+    const prev = plan.days[idx - 1], next = plan.days[idx + 1];
+    const short = (x) => esc(fmt(x.d, { weekday: "short", month: "short", day: "numeric" }));
+    foot.innerHTML = `
+      <button class="iconbtn" data-r="go" data-d="${prev ? prev.d : ""}" ${prev ? "" : "disabled"} aria-label="Previous reading" title="${prev ? `${short(prev)}: ${esc(prev.r)}` : ""}">‹</button>
+      ${on && next
+        ? `<span class="r-done">✓ Read <button class="todaylink" data-r="toggle">undo</button></span><button class="btn primary grow" data-r="go" data-d="${next.d}">Next: ${esc(next.r)} →</button>`
+        : `<button class="btn grow ${on ? "done" : "primary"}" data-r="toggle">${on ? "✓ Read" : "Mark as read"}</button>`}
+      <button class="iconbtn" data-r="go" data-d="${next ? next.d : ""}" ${next ? "" : "disabled"} aria-label="Next reading" title="${next ? `${short(next)}: ${esc(next.r)}` : ""}">›</button>`;
+  }
+
+  function closeReader(fromHistory) {
+    const dlg = $("reader");
+    if (dlg.open) dlg.close();
+    document.body.classList.remove("reader-open");
+    reader.d = null;
+    if (reader.pushed) { reader.pushed = false; if (!fromHistory) history.back(); }
+  }
+
+  function wireReader() {
+    const dlg = $("reader");
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeReader(); });
+    dlg.addEventListener("close", () => { if (reader.d) closeReader(); });
+    window.addEventListener("popstate", () => { if (dlg.open) closeReader(true); });
+    dlg.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, select, textarea")) return;
+      const btn = e.key === "ArrowLeft" ? dlg.querySelector('.r-foot [aria-label="Previous reading"]') : e.key === "ArrowRight" ? dlg.querySelector('.r-foot [aria-label="Next reading"]') : null;
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    });
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) return closeReader(); // backdrop
+      const b = e.target.closest("[data-r]");
+      if (!b) return;
+      const r = b.dataset.r;
+      if (r === "close") closeReader();
+      else if (r === "smaller" || r === "bigger") {
+        settings.size = Math.max(0, Math.min(SIZES.length - 1, settings.size + (r === "bigger" ? 1 : -1)));
+        save("settings", settings); applyReaderPrefs();
+        dlg.querySelector('[data-r="smaller"]').disabled = settings.size <= 0;
+        dlg.querySelector('[data-r="bigger"]').disabled = settings.size >= SIZES.length - 1;
+      } else if (r === "fn") {
+        settings.footnotes = !settings.footnotes; save("settings", settings); applyReaderPrefs();
+        b.setAttribute("aria-pressed", String(settings.footnotes));
+      } else if (r === "toggle") setDone(reader.d, !isDone(reader.d), true);
+      else if (r === "go" && b.dataset.d) { sel = b.dataset.d; openReader(b.dataset.d); render(); }
+    });
   }
 
   // ---------- routing ----------
@@ -370,7 +564,10 @@
       settings.plan = el.dataset.p; save("settings", settings);
       done = load(`done:${settings.plan}`, {}); usePlan(); render();
       toast(`Switched to the ${plan.name} plan`);
-    } else if (act === "export") exportBackup();
+    } else if (act === "read") openReader(el.dataset.d);
+    else if (act === "size") { settings.size = +el.dataset.s; save("settings", settings); applyReaderPrefs(); render(); }
+    else if (act === "fn") { settings.footnotes = el.dataset.v === "1"; save("settings", settings); applyReaderPrefs(); render(); }
+    else if (act === "export") exportBackup();
     else if (act === "reset") {
       if (!confirm(`Clear all progress for the ${plan.name} plan? This can't be undone (export a backup first if unsure).`)) return;
       done = {}; save(`done:${settings.plan}`, done); render();
@@ -387,6 +584,8 @@
     }
   });
 
+  wireReader();
   render();
+  warm(byDate.get(sel));
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

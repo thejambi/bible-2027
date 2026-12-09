@@ -18,6 +18,10 @@ The app has two versions of the plan (switch between them in Settings):
 
 See [BALANCE.md](BALANCE.md) for the per-day review and the full balanced schedule.
 
+## Reader
+
+Each day's passage opens in a built-in reader using the **Berean Standard Bible**. The BSB is public domain (BSB Publishing, [berean.bible](https://berean.bible)), and the app loads it from [fetch.bible](https://fetch.bible) at `https://v1.fetch.bible/bibles/eng_bsb/html/{book}.json`, with no client library. Each book is saved with the Cache API the first time it is opened, so passages read once also work offline. The reader has adjustable text size, an optional view of the BSB translators' footnotes, next/previous reading buttons, and mark-as-read. The HTML from fetch.bible goes through an allow-list of tags and attributes before it is shown. This follows the same approach as the Gospel Harmony app.
+
 ## What's here
 
 ```
