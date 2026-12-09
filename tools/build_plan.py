@@ -60,7 +60,9 @@ TRACK_META = {
     "law": {"name": "Law", "days": "Sunday", "desc": "Genesis – Deuteronomy"},
     "prophets": {"name": "Prophets", "days": "Monday & Tuesday", "desc": "Joshua – Kings, Isaiah – Malachi",
                  "note": "The Former Prophets (Joshua – Kings) tell Israel's history; the Latter Prophets (Isaiah – Malachi) are the prophetic books."},
-    "writings": {"name": "Writings", "days": "Wednesday & Thursday", "desc": "Psalms, Proverbs, Job … Chronicles"},
+    "writings": {"name": "Writings", "days": "Wednesday & Thursday",
+                 "desc": "Psalms, Proverbs, Job; Song of Solomon, Ruth, Lamentations, Ecclesiastes, Esther; Daniel, Ezra, Nehemiah, Chronicles",
+                 "note": "Poetry and wisdom first, then the five short scrolls read at Jewish festivals, then Daniel and the histories that close with the return from exile."},
     "nt": {"name": "New Testament", "days": "Friday & Saturday", "desc": "Matthew – Revelation"},
 }
 
