@@ -277,8 +277,8 @@
       </div>
       <div class="card"><h2>How the plan works</h2>
         <ul class="rows">${Object.entries(P.tracks).map(([k, m]) => `<li class="row t-${k}" style="grid-template-columns:150px 1fr"><div><span class="chip t-${k}">${esc(m.name)}</span></div><div>${esc(m.days)}<div class="meta">${esc(m.desc)}</div>${m.note ? `<div class="meta note">${esc(m.note)}</div>` : ""}</div></li>`).join("")}</ul>
-        <p class="muted small">Based on Joel's reading plan, with its longest and shortest days smoothed out (no more 40-minute Sundays or under-a-minute days)
-          and a lighter November and December. 51 weeks, Sunday Jan 3 through Revelation 21–22 on Christmas Day. Jan 1–2 and Dec 26–31 are open for warm-up and catch-up.</p>
+        <p class="muted small">About 11 minutes a day on average: longer on Sundays and Monday–Tuesday, shorter later in the week, and lighter through
+          November and December. 51 weeks, Sunday Jan 3 through Revelation 21–22 on Christmas Day. Jan 1–2 and Dec 26–31 are open for warm-up and catch-up.</p>
       </div>
       <div class="card"><h2>Your data</h2>
         <p class="muted small">Progress is saved in this browser only. Export a backup to move it to another device.</p>
